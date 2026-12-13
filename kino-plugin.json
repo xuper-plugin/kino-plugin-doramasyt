@@ -1,8 +1,8 @@
 {
   "id": "doramasyt",
   "name": "DoramasYT",
-  "version": "0.6.12",
-  "apiVersion": 30,
+  "version": "0.6.13",
+  "apiVersion": 31,
   "entry": "plugin.js",
   "icon": "icon.png",
   "description": "Doramas asiáticos en español (latino, castellano o subtitulados) de doramasyt.com: sección propia, géneros, en emisión, películas y búsqueda.",
@@ -198,6 +198,9 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "5b6b37de96117a278f3ada9ccedd1598cd1ab570848a1b0451a68bac9b53c656aaf2067e507f797679dbc1178b9da2324a22b579290bf778dbe19680efe6f109"
-  }
+    "value": "c52c625c70817a7c2322197dcb40e95c14db7c386cde6de0d2879d276f4ab270821d7599b6437c5294fc12abcb1e445e2d708a7adcdb9944e5ab139da2477701"
+  },
+  "bundles": [
+    "xuper-plugin/kino-plugin-kino-resolver"
+  ]
 }
