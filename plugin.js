@@ -1522,7 +1522,7 @@ var STRINGS = {
     noEpisodes: "No se encontraron cap\xEDtulos de este dorama.",
     noStreams: "Ning\xFAn servidor de este cap\xEDtulo abri\xF3. Prueba m\xE1s tarde.",
     heroOnAir: "Doramas en emisi\xF3n, con cap\xEDtulos nuevos cada semana.",
-    needResolver: "Para reproducir, abre DoramasYT desde el men\xFA e instala el motor de reproducci\xF3n que te pedir\xE1."
+    needResolver: "Para reproducir, abre DoramasYT Plus desde el men\xFA e instala el motor de reproducci\xF3n que te pedir\xE1."
   },
   en: {
     onAir: "On air",
@@ -1548,7 +1548,7 @@ var STRINGS = {
     noEpisodes: "No episodes found for this drama.",
     noStreams: "No server of this episode opened. Try again later.",
     heroOnAir: "Dramas on air, with new episodes every week.",
-    needResolver: "To play, open DoramasYT from the menu and install the playback engine it asks for."
+    needResolver: "To play, open DoramasYT Plus from the menu and install the playback engine it asks for."
   }
 };
 var t = (key) => {
@@ -1921,10 +1921,10 @@ async function resolve(ref) {
 }
 var std = null;
 var standard = () => std ?? (std = makeStandardScreen({
-  pluginId: "doramasyt",
+  pluginId: "doramasyt-plus",
   snapshot: "xuper-plugin/kino-plugin-doramasyt",
   kino,
-  name: "DoramasYT",
+  name: "DoramasYT Plus",
   logo: LOGO,
   logoAspect: LOGO_ASPECT,
   needsResolver: true,

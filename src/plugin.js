@@ -54,7 +54,7 @@ const STRINGS = {
     noEpisodes: "No se encontraron capítulos de este dorama.",
     noStreams: "Ningún servidor de este capítulo abrió. Prueba más tarde.",
     heroOnAir: "Doramas en emisión, con capítulos nuevos cada semana.",
-    needResolver: "Para reproducir, abre DoramasYT desde el menú e instala el motor de reproducción que te pedirá.",
+    needResolver: "Para reproducir, abre DoramasYT Plus desde el menú e instala el motor de reproducción que te pedirá.",
   },
   en: {
     onAir: "On air", dramas: "Dramas", movies: "Movies", news: "What's new", genres: "Genres", newEpisodes: "New episodes", more: "More dramas", moreMovies: "More movies", episodeShort: "Ep.",
@@ -65,7 +65,7 @@ const STRINGS = {
     noEpisodes: "No episodes found for this drama.",
     noStreams: "No server of this episode opened. Try again later.",
     heroOnAir: "Dramas on air, with new episodes every week.",
-    needResolver: "To play, open DoramasYT from the menu and install the playback engine it asks for.",
+    needResolver: "To play, open DoramasYT Plus from the menu and install the playback engine it asks for.",
   },
 };
 const t = (key) => {
@@ -474,8 +474,8 @@ export async function resolve(ref) {
 
 // DoramasYT delegates every hoster to kino-resolver (resolve() refuses with needResolver while it is missing), so the screen is the install gate until it is installed.
 let std = null;
-const standard = () => (std ??= makeStandardScreen({ pluginId: "doramasyt", snapshot: "xuper-plugin/kino-plugin-doramasyt",
-  kino, name: "DoramasYT", logo: LOGO, logoAspect: LOGO_ASPECT, needsResolver: true, hasSettings: true,
+const standard = () => (std ??= makeStandardScreen({ pluginId: "doramasyt-plus", snapshot: "xuper-plugin/kino-plugin-doramasyt",
+  kino, name: "DoramasYT Plus", logo: LOGO, logoAspect: LOGO_ASPECT, needsResolver: true, hasSettings: true,
   tabs: [
     { id: "novedades", label: "Novedades", labelEn: "What's new" },
     { id: "doramas", label: "Doramas", labelEn: "Dramas" },

@@ -1,4 +1,4 @@
-# DoramasYT para Kino
+# DoramasYT Plus para Kino
 
 Plugin de [Kino](https://github.com/kinotvapp/kino-light) para ver **doramas asiáticos** (coreanos, japoneses, chinos…) en español de
 [doramasyt.com](https://www.doramasyt.com/): latino, castellano o subtitulados.

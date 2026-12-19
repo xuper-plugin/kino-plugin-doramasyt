@@ -1,7 +1,7 @@
 {
-  "id": "doramasyt",
-  "name": "DoramasYT",
-  "version": "0.7.0",
+  "id": "doramasyt-plus",
+  "name": "DoramasYT Plus",
+  "version": "0.8.0",
   "apiVersion": 31,
   "entry": "plugin.js",
   "icon": "icon.png",
@@ -129,8 +129,8 @@
   ],
   "telemetry": true,
   "screen": {
-    "label": "DoramasYT",
-    "labelEn": "DoramasYT",
+    "label": "DoramasYT Plus",
+    "labelEn": "DoramasYT Plus",
     "icon": "movie",
     "menuOpens": "screen",
     "opensFrom": [
@@ -138,8 +138,8 @@
       "settings"
     ],
     "settingsButton": {
-      "label": "Abrir DoramasYT",
-      "labelEn": "Open DoramasYT"
+      "label": "Abrir DoramasYT Plus",
+      "labelEn": "Open DoramasYT Plus"
     },
     "settingsIn": "both"
   },
@@ -198,7 +198,7 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "701eeeac54ade69f4cafac9c468747fbbfa224db818bf2bf3cddec8a1f12f0a083f2e17ac94bd4df465ddf12a96e412672bb73e76e5e41acd2fc3c2f8b1b5203"
+    "value": "fd7fbd499a72f101a4818f4bcdc80efeceeec4c9b1ac5f8cc67b375e850a83407246b85053b143433f289efa023ac63df1a9bdd8743c6b7e74dd61a9f0dde906"
   },
   "bundles": [
     "xuper-plugin/kino-plugin-kino-resolver"
