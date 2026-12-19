@@ -1,7 +1,7 @@
 {
   "id": "doramasyt",
   "name": "DoramasYT",
-  "version": "0.6.13",
+  "version": "0.7.0",
   "apiVersion": 31,
   "entry": "plugin.js",
   "icon": "icon.png",
@@ -198,7 +198,7 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "c52c625c70817a7c2322197dcb40e95c14db7c386cde6de0d2879d276f4ab270821d7599b6437c5294fc12abcb1e445e2d708a7adcdb9944e5ab139da2477701"
+    "value": "332ea0400fb005e9038f6e52e86a3a24a9042696ab7b17b31996c79fca6fda914b6119062767767e4a6304d2aca6f13c05477752688b3f27add0533776473000"
   },
   "bundles": [
     "xuper-plugin/kino-plugin-kino-resolver"

@@ -10,7 +10,15 @@ const J = contract.kinoJobs;
 /** The caps of one run of [manifest]'s plugin, as PluginJobKernel gives them; the kit takes `ai` as approved. */
 export function jobCaps(manifest) {
   const roomy = (manifest.capabilities || []).includes(contract.kinoAi.capability) && featureApiVersion(manifest) >= J.limits.aiApiVersion;
-  return roomy ? { maxFetches: J.limits.aiMaxRequests, timeoutMs: J.limits.aiRunTimeoutMs } : { maxFetches: J.limits.maxFetches, timeoutMs: J.limits.runTimeoutMs };
+  // Kino 0.9.95: a plugin with catalogLarge beside catalog gets bigger caps; with ai too, the larger of each.
+  const big = manifest.catalogLarge === true && (manifest.capabilities || []).includes(contract.manifest.catalogLarge.requires);
+  const L = J.limits;
+  return {
+    maxFetches: Math.max(roomy ? L.aiMaxRequests : L.maxFetches, big ? L.catalogLargeMaxRequests : 0),
+    timeoutMs: Math.max(roomy ? L.aiRunTimeoutMs : L.runTimeoutMs, big ? L.catalogLargeRunTimeoutMs : 0),
+    maxBytes: big ? L.catalogLargeMaxResponseBytes : L.maxResponseBytes,
+    maxStorage: big ? L.catalogLargeMaxStorageWriteBytes : L.maxStorageWriteBytes,
+  };
 }
 
 /** JobRunBudget: the first cap crossed stays; every later fetch or write is refused. */
@@ -24,6 +32,8 @@ export function jobBudget({ maxFetches = J.limits.maxFetches, maxBytes = J.limit
     bytesLeft() { return Math.max(0, maxBytes - bytes); },
     crossBytes() { cross("cap_bytes"); },
     get maxFetches() { return maxFetches; },
+    get maxBytes() { return maxBytes; },
+    get maxStorage() { return maxStorage; },
     get exceeded() { return exceeded; },
     get fetches() { return fetches; },
     get bytes() { return bytes; },
@@ -60,8 +70,8 @@ export function jobKino(kino, budget, log = () => {}) {
   const syncRefused = (api) => () => { throw refuse(api); };
   const deepRefused = (api) => new Proxy(asyncRefused(api), { get: (target, key) => (typeof key === "symbol" || key === "then" ? Reflect.get(target, key) : deepRefused(api)) });
   const limitError = () => budget.exceeded === "cap_bytes"
-    ? kinoError("too_large", `this scheduled job already read ${J.limits.maxResponseBytes / (1024 * 1024)} MB of answers`)
-    : budget.exceeded === "cap_storage" ? kinoError("too_large", `this scheduled job already wrote its ${J.limits.maxStorageWriteBytes / 1024} KB`)
+    ? kinoError("too_large", `this scheduled job already read ${(budget.maxBytes ?? J.limits.maxResponseBytes) / (1024 * 1024)} MB of answers`)
+    : budget.exceeded === "cap_storage" ? kinoError("too_large", `this scheduled job already wrote its ${(budget.maxStorage ?? J.limits.maxStorageWriteBytes) / 1024} KB`)
       : kinoError("rate_limited", `a scheduled job makes at most ${budget.maxFetches ?? J.limits.maxFetches} requests per run`);
   const keep = new Set([...J.availableApis, ...J.readOnly].map((a) => a.replace(/^kino\./, "")));
   const out = {};
@@ -72,6 +82,10 @@ export function jobKino(kino, budget, log = () => {}) {
     // A nested API (kino.player.queue.list) refuses at any depth, with the same not_allowed.
     else if (value !== null && typeof value === "object") out[name] = new Proxy({}, { get: () => deepRefused(api) });
     else out[name] = value; // a plain value (a version, a flag) reaches nothing
+  }
+  // kino.theme answers like the app: never a rejection, a job has nobody to ask.
+  if (kino.theme !== null && typeof kino.theme === "object") {
+    out.theme = Object.freeze(Object.fromEntries(Object.keys(kino.theme).map((f) => [f, async () => { log(`Kino: kino.theme.${f} is not available in a scheduled job (refused)`); return { applied: false, error: "not_allowed" }; }])));
   }
   // apiVersion 17: kino.tmdb, each call one of the run's requests (the app's PluginKinoServices.tmdb).
   if (typeof kino.tmdb === "function") out.tmdb = (...args) => (budget.takeFetch() ? kino.tmdb(...args) : Promise.reject(limitError()));
@@ -110,7 +124,7 @@ export function jobKino(kino, budget, log = () => {}) {
       ...kino.storage,
       set(key, value, options) {
         const n = utf8(key) + utf8(value);
-        if (!budget.takeStorage(n)) throw kinoError("too_large", `this scheduled job already wrote its ${J.limits.maxStorageWriteBytes / 1024} KB`);
+        if (!budget.takeStorage(n)) throw kinoError("too_large", `this scheduled job already wrote its ${(budget.maxStorage ?? J.limits.maxStorageWriteBytes) / 1024} KB`);
         return kino.storage.set(key, value, options);
       },
     });

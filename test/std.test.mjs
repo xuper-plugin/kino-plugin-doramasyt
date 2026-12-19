@@ -57,7 +57,7 @@ test("bar has logo, name, search and settings", async () => {
   // The search box and its back arrow are in the bar from the start, hidden.
   assert.equal(kids.find((n) => n.key === "q").hidden, true);
   assert.equal(kids.find((n) => n.key === "closeSearch").hidden, true);
-  assert.equal(tree.floatingActionButton, undefined);
+  assert.equal(tree.floatingActionButton, undefined, "no search button; Telegram's comes only with the switch (std 1.12.0)");
 });
 
 test("bar without a logo still has the name", async () => {
@@ -499,6 +499,50 @@ test("page: a plugin's own body under the standard bar (Da-Video's list of plugi
   assert.equal(await s.screenEvent({ name: "unknownThing", state: {} }), null);
 });
 
+test("std 1.11.0 extras: own bar buttons, own nodes (a declared sheet) and own events beside the tabs", async () => {
+  const sheet = { type: "BottomSheet", key: "filtersSheet", title: "Filtros", titleEn: "Filters", children: [{ type: "Text", key: "x", text: "x", textEn: "x" }] };
+  const s = make({
+    needsResolver: false,
+    tabs: [{ id: "a", label: "A", labelEn: "A" }, { id: "b", label: "B", labelEn: "B" }],
+    extras: {
+      actions: () => [{ type: "IconButton", key: "filtersButton", icon: "filter_list", tooltip: "Filtros", tooltipEn: "Filters", onPressed: { ui: [{ open: "filtersSheet" }] } }],
+      nodes: () => [sheet],
+      events: { apply: async ({ state }) => ({ go: { browse: { ref: "x:" + (state.inputs && state.inputs.k), title: "T" } } }), tab: async () => ({ go: { close: true } }) },
+    },
+  });
+  const state = await loaded(s);
+  const tree = await s.screen({ state, device: "phone", installed });
+  assert.deepEqual(tree.appBar.actions.map((a) => a.icon), ["search", "filter_list", "settings"]);
+  assert.ok(nodes(tree.body).some((n) => n.key === "filtersSheet"));
+  assert.ok(nodes(tree.body).some((n) => n.type === "TabBar"), "the tabs stay");
+  assert.deepEqual(await s.screenEvent({ name: "apply", state: { inputs: { k: "v" } } }), { go: { browse: { ref: "x:v", title: "T" } } });
+  // std's own names win over an extra of the same name.
+  assert.notDeepEqual(await s.screenEvent({ name: "tab", value: "b", state }), { go: { close: true } });
+});
+
+test("std 1.11.2 extras.top: the plugin's nodes right under the slider, before the rails; the bar keeps std's buttons", async () => {
+  const s = make({
+    needsResolver: false,
+    extras: { top: () => [{ type: "Button", key: "filtersButton", variant: "secondary", icon: "filter_list", labelText: "Filtros", labelTextEn: "Filters", onPressed: { ui: [{ open: "x" }] } }] },
+  });
+  const state = await loaded(s);
+  const tree = await s.screen({ state, device: "phone", installed });
+  assert.deepEqual(tree.appBar.actions.map((a) => a.icon), ["search", "settings"]);
+  const scroll = nodes(tree.body).find((n) => n.type === "SingleChildScrollView");
+  const [banner, column] = scroll.children;
+  assert.ok(banner.type === "PageView" || banner.type === "heroCard", "the slider stays first, edge to edge");
+  assert.equal(column.children[0].key, "filtersButton");
+  assert.equal(column.children[1].type, "titleRail");
+});
+
+test("std 1.11.1: the bar's name takes one line, h4 by default or the plugin's nameStyle", async () => {
+  const plain = nodes((await make().screen({ state: {}, device: "phone", installed })).appBar.title).find((n) => n.key === "name");
+  assert.equal(plain.style, "h4");
+  assert.equal(plain.maxLines, 1);
+  const small = nodes((await make({ nameStyle: { compact: "h5", expanded: "h4" } }).screen({ state: {}, device: "phone", installed })).appBar.title).find((n) => n.key === "name");
+  assert.deepEqual(small.style, { compact: "h5", expanded: "h4" });
+});
+
 test("page.every: the page's own timer, only while it asks for one", async () => {
   const s = make({ needsResolver: false, page: { view: () => [], every: ({ state }) => (state.busy ? { ms: 3000, event: "refresh" } : null), events: { refresh: async () => ({ state: { busy: false } }) } } });
   assert.deepEqual((await s.screen({ state: { busy: true }, device: "phone", installed })).every, { ms: 3000, event: "refresh" });
@@ -682,4 +726,155 @@ test("catalogEpisodesDoor passes a { episodes: [...] } answer through", async ()
   const { catalogEpisodesDoor } = await import("../src/std/catalog.js");
   const door = catalogEpisodesDoor(async () => ({ episodes: [{ season: 1, number: 2, ref: "r", title: "T" }] }));
   assert.deepEqual(await door({ ref: "s:1" }), [{ season: 1, number: 2, ref: "r", title: "T" }]);
+});
+
+// ---- std 1.12.0: the Telegram welcome and floating button behind the owner's switch (TELEGRAM-WELCOME.md) ----
+const TG = "https://t.me/Kinoapptv";
+const CONFIG = "https://raw.githubusercontent.com/xuper-plugin/kino-assets/main/config.json";
+const IMG_TV = "https://raw.githubusercontent.com/xuper-plugin/kino-assets/main/telegram/welcome-tv.jpg";
+const IMG_PHONE = "https://raw.githubusercontent.com/xuper-plugin/kino-assets/main/telegram/welcome-phone.jpg";
+const ON = { enabled: true, welcome: true, button: true, welcomeVersion: 1, url: TG, imageTv: IMG_TV, imagePhone: IMG_PHONE, exclude: [] };
+/** A kino whose fetch serves config.json with [telegram] (a function: per call), or fails with [fail]. Counts the reads. */
+function tgKino(telegram = ON, { fail = false, k = fakeKino() } = {}) {
+  k.reads = 0;
+  k.fetch = async (url) => {
+    assert.equal(url, CONFIG);
+    k.reads++;
+    if (fail) throw Object.assign(new Error("offline"), { code: "network" });
+    const t = typeof telegram === "function" ? telegram() : telegram;
+    return { ok: true, status: 200, text: async () => (typeof t === "string" ? t : JSON.stringify({ telegram: t })) };
+  };
+  return k;
+}
+const tgMake = (k, over = {}) => make({ kino: k, pluginId: "serieskao", ...over });
+const opened = (s, extra = {}) => s.screenEvent({ name: "open", state: {}, device: "phone", route: { name: "main" }, installed, ...extra });
+const opensWelcome = (a) => !!(a && Array.isArray(a.ui) && a.ui.some((o) => o.open === "tgWelcome"));
+/** The home as Kino draws it after the open answer: the answer's state merged. */
+async function homeAfter(s, a, device = "phone") { return s.screen({ state: { ...a.state }, device, installed }); }
+
+test("telegram: switch on -> the welcome opens once per device from the home's open, marked seen as it opens; the FAB stays", async () => {
+  const k = tgKino();
+  const s = tgMake(k);
+  const first = await opened(s);
+  assert.ok(opensWelcome(first), "first opening shows it");
+  assert.ok(Array.isArray(first.state.pending), "the open answer keeps std's state");
+  assert.deepEqual(first.state.tg, { fab: true, welcome: true, url: TG, img: IMG_PHONE });
+  assert.equal(JSON.parse(k.storage.get("tgWelcome")).v, 1, "seen as it opens, with its version");
+  const again = await opened(tgMake(k));
+  assert.ok(!opensWelcome(again), "never again on this device");
+  assert.equal(again.state.tg.fab, true);
+  assert.equal(k.reads, 1, "15 minutes of cache: one read");
+});
+
+test("telegram: a higher welcomeVersion shows it once more", async () => {
+  let v = 1;
+  const k = tgKino(() => ({ ...ON, welcomeVersion: v }));
+  assert.ok(opensWelcome(await opened(tgMake(k))));
+  v = 2;
+  k.storage.set("tgConfig", JSON.stringify({ at: Date.now() - 16 * 60 * 1000, cfg: ON })); // the cache ran out
+  assert.ok(opensWelcome(await opened(tgMake(k))));
+  assert.equal(k.reads, 2);
+});
+
+test("telegram: enabled false, the plugin excluded, an invalid config or no pluginId -> nothing", async () => {
+  const cases = [
+    ["enabled false", tgKino({ ...ON, enabled: false }), {}],
+    ["excluded", tgKino({ ...ON, exclude: ["serieskao"] }), {}],
+    ["not a t.me url", tgKino({ ...ON, url: "https://evil.example/x" }), {}],
+    ["http picture", tgKino({ ...ON, imageTv: "http://x.example/a.jpg" }), {}],
+    ["welcomeVersion 0", tgKino({ ...ON, welcomeVersion: 0 }), {}],
+    ["exclude not a list", tgKino({ ...ON, exclude: "serieskao" }), {}],
+    ["broken json", tgKino("{nope"), {}],
+    ["no pluginId", tgKino(), { pluginId: null }],
+  ];
+  for (const [what, k, over] of cases) {
+    const s = tgMake(k, over);
+    const a = await opened(s);
+    assert.ok(!opensWelcome(a), what);
+    assert.equal(a.state.tg, null, what);
+    const home = await homeAfter(s, a);
+    assert.equal(home.floatingActionButton, undefined, what);
+    assert.ok(!nodes(home).some((n) => n.key === "tgWelcome"), what);
+    assert.equal(k.storage.get("tgWelcome"), null, what + ": not marked");
+  }
+  // "true" as a string is not true: button off, welcome on
+  const a = await opened(tgMake(tgKino({ ...ON, button: "true" })));
+  assert.equal(a.state.tg.fab, false);
+  assert.ok(opensWelcome(a));
+});
+
+test("telegram: a failed read uses the last config kept whatever its age; none ever read -> nothing", async () => {
+  const none = tgKino(ON, { fail: true });
+  const a = await opened(tgMake(none));
+  assert.equal(a.state.tg, null);
+  assert.ok(!opensWelcome(a));
+  await opened(tgMake(none));
+  assert.equal(none.reads, 1, "a failed read is not tried again for 15 minutes (no 4 s wait on every opening)");
+  const old = tgKino(ON, { fail: true });
+  old.storage.set("tgConfig", JSON.stringify({ at: Date.now() - 30 * 24 * 3600 * 1000, cfg: { ...ON, welcome: false } }));
+  const b = await opened(tgMake(old));
+  assert.equal(old.reads, 1, "the old copy is asked again");
+  assert.deepEqual(b.state.tg, { fab: true, welcome: false, url: TG, img: IMG_PHONE });
+});
+
+test("telegram: never welcomed on the settings route, a deep link or under the resolver gate", async () => {
+  for (const extra of [{ route: { name: "settings" } }, { route: { name: "main", args: { open: "x" } } }, { installed: {} }]) {
+    const k = tgKino();
+    assert.ok(!opensWelcome(await opened(tgMake(k), extra)), JSON.stringify(extra));
+    assert.equal(k.storage.get("tgWelcome"), null, "not marked when not shown");
+  }
+  // a plugin that plays without the resolver welcomes even when the resolver is missing
+  assert.ok(opensWelcome(await opened(tgMake(tgKino(), { needsResolver: false }), { installed: {} })));
+});
+
+test("telegram: the first frame has no FAB; the open answer adds it, on the home only", async () => {
+  const s = tgMake(tgKino());
+  assert.equal((await s.screen({ state: {}, device: "phone", installed })).floatingActionButton, undefined, "screen() is pure");
+  const a = await opened(s);
+  const home = await homeAfter(s, a);
+  assert.ok(nodes(home.body).some((n) => n.type === "AlertDialog" && n.key === "tgWelcome"));
+  assert.equal(home.floatingActionButton.icon, "send");
+  assert.equal(home.floatingActionButton.labelText, "Telegram");
+  assert.deepEqual(home.floatingActionButton.onPressed, { go: { url: { href: TG, title: "Telegram" } } });
+  const settings = await s.screen({ state: a.state, route: { name: "settings" }, device: "phone", installed });
+  const gate = await s.screen({ state: a.state, device: "phone", installed: {} });
+  for (const t of [settings, gate]) assert.ok(!nodes(t).some((n) => n.key === "tgWelcome" || n.type === "FloatingActionButton"));
+  // button off: the welcome alone
+  const w = tgMake(tgKino({ ...ON, button: false }));
+  const only = await homeAfter(w, await opened(w));
+  assert.equal(only.floatingActionButton, undefined);
+  assert.ok(nodes(only.body).some((n) => n.key === "tgWelcome"));
+});
+
+test("telegram: TV shows the 16:9 picture with only Close; the phone the 3:4 picture that joins, Join and Close", async () => {
+  const pop = async (device) => {
+    const s = tgMake(tgKino());
+    return nodes((await homeAfter(s, await opened(s, { device }), device)).body).find((n) => n.key === "tgWelcome");
+  };
+  const tv = await pop("tv");
+  const tvImg = nodes(tv.children).find((n) => n.type === "Image");
+  assert.deepEqual([tvImg.url, tvImg.aspect, tvImg.fit], [IMG_TV, "16:9", "contain"]);
+  assert.ok(!nodes(tv.children).some((n) => n.onTap), "nothing to press on a TV but Close");
+  assert.deepEqual(tv.buttons.map((b) => [b.label, b.labelEn, b.event]), [["Cerrar", "Close", undefined]]);
+  const phone = await pop("phone");
+  const phImg = nodes(phone.children).find((n) => n.type === "Image");
+  assert.deepEqual([phImg.url, phImg.aspect, phImg.fit], [IMG_PHONE, "3:4", "contain"]);
+  assert.equal(phone.children[0].onTap, "tgJoin", "a tap on the picture joins");
+  assert.deepEqual(phone.buttons.map((b) => [b.label, b.labelEn, b.event]), [["Unirme", "Join", "tgJoin"], ["Cerrar", "Close", undefined]]);
+});
+
+test("telegram: tgJoin answers go.url to the config's link and closes the pop-up; Kino keeps every tree and answer", async () => {
+  const s = tgMake(tgKino());
+  const a = await opened(s);
+  const j = await s.screenEvent({ name: "tgJoin", state: a.state });
+  assert.deepEqual(j.go, { url: { href: TG, title: "Telegram" } });
+  assert.deepEqual(j.ui, [{ close: "tgWelcome" }]);
+  assert.equal(await s.screenEvent({ name: "tgJoin", state: {} }), null, "no switch read: nothing");
+  for (const device of ["phone", "tv"]) for (const lang of ["es", "en"]) {
+    const d = tgMake(tgKino());
+    const o = await opened(d, { device });
+    const t = kit.checkScreenTree(fold(await homeAfter(d, o, device)), lang, undefined, { apiVersion: 30, settings: SETTINGS });
+    assert.deepEqual(t.dropped, [], device + "/" + lang);
+    for (const ans of [j, o]) assert.deepEqual(kit.checkScreenAnswer(fold(ans), lang, {}).dropped, [], device + "/" + lang);
+  }
 });
