@@ -20,7 +20,8 @@ export const KEY = "tgSeen"; // 1.2.0: not "tgWelcome", which 1.1.0 marked at op
 /** kino.storage key of the last config read: JSON `{ at, cfg }` (cfg null: read but switched off or not valid). */
 export const CFG_KEY = "tgConfig";
 export const CFG_TTL_MS = 15 * 60 * 1000;
-export const CFG_TIMEOUT_MS = 4000;
+export const CFG_TIMEOUT_MS = 8000; // mobile data on a first connection can take a few seconds
+export const CFG_RETRY_MS = 60 * 1000; // after a failed read, try again a minute later (not 15: one bad moment must not hide it for long)
 
 // `k` defaults to the runtime's global `kino`; std passes its own (tests give a fake one).
 const host = (k) => k || globalThis.kino;
@@ -53,7 +54,9 @@ const readCache = (k) => {
 export async function tgLoad(k) {
   const now = Date.now();
   const kept = readCache(k);
-  if (kept && now - kept.at >= 0 && now - kept.at < CFG_TTL_MS) return tgParse(kept.cfg);
+  if (kept && kept.cfg && now - kept.at >= 0 && now - kept.at < CFG_TTL_MS) return tgParse(kept.cfg);
+  // A read failed a moment ago: the last good copy (none: off) without waiting on the network again.
+  if (kept && Number.isFinite(kept.failAt) && now - kept.failAt >= 0 && now - kept.failAt < CFG_RETRY_MS) return kept.cfg ? tgParse(kept.cfg) : null;
   try {
     const r = await host(k).fetch(CONFIG_URL, { timeoutMs: CFG_TIMEOUT_MS });
     if (!r || !r.ok) throw new Error("config " + (r && r.status));
@@ -63,9 +66,9 @@ export async function tgLoad(k) {
     try { host(k).storage.set(CFG_KEY, JSON.stringify({ at: now, cfg })); } catch (_) { /* full storage: asked again next time */ }
     return cfg;
   } catch (_) {
-    // The last copy (none: off), kept again for the next 15 minutes: a blocked or slow host does not cost every opening 4 s.
-    const cfg = kept ? tgParse(kept.cfg) : null;
-    try { host(k).storage.set(CFG_KEY, JSON.stringify({ at: now, cfg })); } catch (_) { /* full storage */ }
+    // The last good copy (none: off), its age kept, so the next opening after CFG_RETRY_MS asks again.
+    const cfg = kept && kept.cfg ? tgParse(kept.cfg) : null;
+    try { host(k).storage.set(CFG_KEY, JSON.stringify({ at: kept && kept.cfg ? kept.at : 0, cfg, failAt: now })); } catch (_) { /* full storage */ }
     return cfg;
   }
 }

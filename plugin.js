@@ -548,7 +548,8 @@ var IMG_PHONE = "https://raw.githubusercontent.com/xuper-plugin/kino-assets/main
 var KEY2 = "tgSeen";
 var CFG_KEY = "tgConfig";
 var CFG_TTL_MS = 15 * 60 * 1e3;
-var CFG_TIMEOUT_MS = 4e3;
+var CFG_TIMEOUT_MS = 8e3;
+var CFG_RETRY_MS = 60 * 1e3;
 var host = (k) => k || globalThis.kino;
 var isHttps = (s) => typeof s === "string" && s.length <= 2048 && /^https:\/\/[^\s/]+\.[^\s/]+\/\S*$/.test(s);
 var isTgUrl = (s) => isHttps(s) && (s.startsWith("https://t.me/") || s.startsWith("https://telegram.me/"));
@@ -580,7 +581,8 @@ var readCache = (k) => {
 async function tgLoad(k) {
   const now = Date.now();
   const kept2 = readCache(k);
-  if (kept2 && now - kept2.at >= 0 && now - kept2.at < CFG_TTL_MS) return tgParse(kept2.cfg);
+  if (kept2 && kept2.cfg && now - kept2.at >= 0 && now - kept2.at < CFG_TTL_MS) return tgParse(kept2.cfg);
+  if (kept2 && Number.isFinite(kept2.failAt) && now - kept2.failAt >= 0 && now - kept2.failAt < CFG_RETRY_MS) return kept2.cfg ? tgParse(kept2.cfg) : null;
   try {
     const r = await host(k).fetch(CONFIG_URL, { timeoutMs: CFG_TIMEOUT_MS });
     if (!r || !r.ok) throw new Error("config " + (r && r.status));
@@ -597,9 +599,9 @@ async function tgLoad(k) {
     }
     return cfg;
   } catch (_) {
-    const cfg = kept2 ? tgParse(kept2.cfg) : null;
+    const cfg = kept2 && kept2.cfg ? tgParse(kept2.cfg) : null;
     try {
-      host(k).storage.set(CFG_KEY, JSON.stringify({ at: now, cfg }));
+      host(k).storage.set(CFG_KEY, JSON.stringify({ at: kept2 && kept2.cfg ? kept2.at : 0, cfg, failAt: now }));
     } catch (_2) {
     }
     return cfg;

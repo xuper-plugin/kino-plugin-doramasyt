@@ -923,3 +923,30 @@ test("telegram: Kino keeps every tree and answer (welcome, home with FAB, tgJoin
     for (const ans of [j, c, o]) assert.deepEqual(kit.checkScreenAnswer(fold(ans), lang, {}).dropped, [], device + "/" + lang);
   }
 });
+
+
+test("telegram: a failed switch read is tried again a minute later, keeping the last good copy meanwhile", async () => {
+  const { tgLoad, CFG_KEY, CFG_RETRY_MS } = await import("../src/std/telegram.js");
+  const store = new Map();
+  let calls = 0, ok = true;
+  const good = { telegram: { enabled: true, welcome: true, button: true, welcomeVersion: 1, url: "https://t.me/Kinoapptv",
+    imageTv: "https://x.test/tv.jpg", imagePhone: "https://x.test/p.jpg", exclude: [] } };
+  const k = { storage: { get: (key) => store.get(key) ?? null, set: (key, v) => store.set(key, v) },
+    fetch: async () => { calls++; if (!ok) throw new Error("timeout"); return { ok: true, status: 200, text: async () => JSON.stringify(good) }; } };
+  const realNow = Date.now;
+  let t = 1_000_000;
+  Date.now = () => t;
+  try {
+    assert.equal((await tgLoad(k)).button, true, "first read");
+    t += 16 * 60 * 1000; ok = false;
+    assert.equal((await tgLoad(k)).button, true, "the read fails: the last good copy");
+    assert.equal(calls, 2);
+    t += 30 * 1000;
+    assert.equal((await tgLoad(k)).button, true, "within a minute: no new read");
+    assert.equal(calls, 2);
+    t += CFG_RETRY_MS; ok = true;
+    assert.equal((await tgLoad(k)).button, true);
+    assert.equal(calls, 3, "a minute later it asks again");
+    assert.ok(!("failAt" in JSON.parse(store.get(CFG_KEY))), "a good read clears the failure");
+  } finally { Date.now = realNow; }
+});

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.3
+
+- Telegram switch: waits up to 8 s for the switch file (mobile data) and, after a failed read, asks again a minute later instead of 15; meanwhile the last good copy is used.
+
 ## 0.8.2
 
 - Telegram welcome: the button says "Continuar" (it goes on into the plugin) instead of "Cerrar"; the corner X stays.
