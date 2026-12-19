@@ -646,7 +646,7 @@ var tgOf = (ctx) => {
   const t2 = ctx && ctx.state && ctx.state.tg;
   return t2 && typeof t2 === "object" && isTgUrl(t2.url) && isHttps(t2.img) ? t2 : null;
 };
-var LINK_TITLE = { es: "Vas a salir al grupo de Kino en Telegram", en: "You will go to the Kino group on Telegram" };
+var LINK_TITLE = { es: "Vas a salir al grupo de Telegram oficial de Kino", en: "You will go to Kino's official Telegram group" };
 var goUrl = (url, lang) => ({ go: { url: { href: url, title: lang === "en" ? LINK_TITLE.en : LINK_TITLE.es } } });
 var JOIN = { event: "tgJoin", arg: "join" };
 var CLOSE = { event: "tgJoin", arg: "close" };

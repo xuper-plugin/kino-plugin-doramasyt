@@ -120,7 +120,7 @@ const tgOf = (ctx) => {
   return t && typeof t === "object" && isTgUrl(t.url) && isHttps(t.img) ? t : null;
 };
 // Kino's own «Abrir un enlace» sheet shows this under «Texto del plugin:» (at most 60 characters): say where the person goes.
-const LINK_TITLE = { es: "Vas a salir al grupo de Kino en Telegram", en: "You will go to the Kino group on Telegram" };
+const LINK_TITLE = { es: "Vas a salir al grupo de Telegram oficial de Kino", en: "You will go to Kino's official Telegram group" };
 const goUrl = (url, lang) => ({ go: { url: { href: url, title: lang === "en" ? LINK_TITLE.en : LINK_TITLE.es } } });
 const JOIN = { event: "tgJoin", arg: "join" };
 const CLOSE = { event: "tgJoin", arg: "close" };

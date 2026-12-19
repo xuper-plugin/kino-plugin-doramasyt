@@ -857,7 +857,7 @@ test("telegram: the welcome replaces the home (bar and timer kept, no FAB); afte
   assert.equal(after.body.key, "page", "the home is back");
   assert.equal(after.floatingActionButton.icon, "send");
   assert.equal(after.floatingActionButton.labelText, "Telegram");
-  assert.deepEqual(after.floatingActionButton.onPressed, { go: { url: { href: TG, title: "Vas a salir al grupo de Kino en Telegram" } } });
+  assert.deepEqual(after.floatingActionButton.onPressed, { go: { url: { href: TG, title: "Vas a salir al grupo de Telegram oficial de Kino" } } });
   const settings = await s.screen({ state: a.state, route: { name: "settings" }, device: "phone", installed });
   const gate = await s.screen({ state: a.state, device: "phone", installed: {} });
   for (const t of [settings, gate]) assert.ok(!isWelcome(t) && !nodes(t).some((n) => n.type === "FloatingActionButton"));
@@ -899,13 +899,13 @@ test("telegram: tgJoin join opens the link and marks a showing welcome seen; the
   const s = tgMake(k);
   const a = await opened(s);
   const j = await s.screenEvent({ name: "tgJoin", arg: "join", state: a.state });
-  assert.deepEqual(j, { go: { url: { href: TG, title: "Vas a salir al grupo de Kino en Telegram" } }, state: { tg: { ...a.state.tg, welcome: false } } });
+  assert.deepEqual(j, { go: { url: { href: TG, title: "Vas a salir al grupo de Telegram oficial de Kino" } }, state: { tg: { ...a.state.tg, welcome: false } } });
   assert.equal(JSON.parse(k.storage.get("tgSeen")).v, 1, "seen on Join");
   // no arg, welcome not showing: only the link, nothing marked
   const k2 = tgKino({ ...ON, welcome: false });
   const s2 = tgMake(k2);
   const b = await opened(s2);
-  assert.deepEqual(await s2.screenEvent({ name: "tgJoin", state: b.state }), { go: { url: { href: TG, title: "Vas a salir al grupo de Kino en Telegram" } } });
+  assert.deepEqual(await s2.screenEvent({ name: "tgJoin", state: b.state }), { go: { url: { href: TG, title: "Vas a salir al grupo de Telegram oficial de Kino" } } });
   assert.equal(k2.storage.get("tgWelcome"), null);
   assert.equal(await s.screenEvent({ name: "tgJoin", state: {} }), null, "no switch read: nothing");
 });

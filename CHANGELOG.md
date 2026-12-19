@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.6
+
+- Telegram link sheet text: «Vas a salir al grupo de Telegram oficial de Kino».
+
 ## 0.8.5
 
 - Telegram link: Kino's «Abrir un enlace» sheet now says «Vas a salir al grupo de Kino en Telegram» (English: «You will go to the Kino group on Telegram»).
