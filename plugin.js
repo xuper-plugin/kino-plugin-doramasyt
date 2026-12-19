@@ -646,7 +646,8 @@ var tgOf = (ctx) => {
   const t2 = ctx && ctx.state && ctx.state.tg;
   return t2 && typeof t2 === "object" && isTgUrl(t2.url) && isHttps(t2.img) ? t2 : null;
 };
-var goUrl = (url) => ({ go: { url: { href: url, title: "Telegram" } } });
+var LINK_TITLE = { es: "Vas a salir al grupo de Kino en Telegram", en: "You will go to the Kino group on Telegram" };
+var goUrl = (url, lang) => ({ go: { url: { href: url, title: lang === "en" ? LINK_TITLE.en : LINK_TITLE.es } } });
 var JOIN = { event: "tgJoin", arg: "join" };
 var CLOSE = { event: "tgJoin", arg: "close" };
 function tgWelcomeView(ctx) {
@@ -697,7 +698,7 @@ function tgWelcomeView(ctx) {
 }
 function tgFab(ctx) {
   const t2 = tgOf(ctx);
-  return { type: "FloatingActionButton", key: "tgFab", icon: "send", labelText: "Telegram", labelTextEn: "Telegram", onPressed: goUrl(t2 ? t2.url : TG_URL) };
+  return { type: "FloatingActionButton", key: "tgFab", icon: "send", labelText: "Telegram", labelTextEn: "Telegram", onPressed: goUrl(t2 ? t2.url : TG_URL, ctx && ctx.lang) };
 }
 function tgHandle(event, k) {
   const name = event && (event.name != null ? event.name : event.event);
@@ -705,12 +706,12 @@ function tgHandle(event, k) {
   const t2 = tgOf(event);
   if (!t2) return null;
   const closing = event.arg === "close";
-  if (!closing && !t2.welcome) return goUrl(t2.url);
+  if (!closing && !t2.welcome) return goUrl(t2.url, event.lang);
   const kept2 = readCache(k);
   const cfg = kept2 && tgParse(kept2.cfg);
   if (cfg) tgMarkWelcomed(cfg.welcomeVersion, k);
   const state = { state: { tg: { ...t2, welcome: false } } };
-  return closing ? state : { ...goUrl(t2.url), ...state };
+  return closing ? state : { ...goUrl(t2.url, event.lang), ...state };
 }
 function tgDecorate(tree, ctx) {
   const t2 = tgOf(ctx);

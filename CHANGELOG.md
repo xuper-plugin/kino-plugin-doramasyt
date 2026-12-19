@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.5
+
+- Telegram link: Kino's «Abrir un enlace» sheet now says «Vas a salir al grupo de Kino en Telegram» (English: «You will go to the Kino group on Telegram»).
+
 ## 0.8.4
 
 - Telegram switch kept 5 minutes instead of 15, so a change (like showing the welcome again) arrives within about 10 minutes.

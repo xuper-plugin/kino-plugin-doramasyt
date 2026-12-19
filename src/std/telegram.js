@@ -119,7 +119,9 @@ const tgOf = (ctx) => {
   const t = ctx && ctx.state && ctx.state.tg;
   return t && typeof t === "object" && isTgUrl(t.url) && isHttps(t.img) ? t : null;
 };
-const goUrl = (url) => ({ go: { url: { href: url, title: "Telegram" } } });
+// Kino's own «Abrir un enlace» sheet shows this under «Texto del plugin:» (at most 60 characters): say where the person goes.
+const LINK_TITLE = { es: "Vas a salir al grupo de Kino en Telegram", en: "You will go to the Kino group on Telegram" };
+const goUrl = (url, lang) => ({ go: { url: { href: url, title: lang === "en" ? LINK_TITLE.en : LINK_TITLE.es } } });
 const JOIN = { event: "tgJoin", arg: "join" };
 const CLOSE = { event: "tgJoin", arg: "close" };
 
@@ -150,7 +152,7 @@ export function tgWelcomeView(ctx) {
 /** The floating "Telegram" button of the home: Kino's own link sheet (a QR on a TV), no plugin call. */
 export function tgFab(ctx) {
   const t = tgOf(ctx);
-  return { type: "FloatingActionButton", key: "tgFab", icon: "send", labelText: "Telegram", labelTextEn: "Telegram", onPressed: goUrl(t ? t.url : TG_URL) };
+  return { type: "FloatingActionButton", key: "tgFab", icon: "send", labelText: "Telegram", labelTextEn: "Telegram", onPressed: goUrl(t ? t.url : TG_URL, ctx && ctx.lang) };
 }
 
 /**
@@ -164,12 +166,12 @@ export function tgHandle(event, k) {
   const t = tgOf(event);
   if (!t) return null;
   const closing = event.arg === "close";
-  if (!closing && !t.welcome) return goUrl(t.url);
+  if (!closing && !t.welcome) return goUrl(t.url, event.lang);
   const kept = readCache(k);
   const cfg = kept && tgParse(kept.cfg);
   if (cfg) tgMarkWelcomed(cfg.welcomeVersion, k);
   const state = { state: { tg: { ...t, welcome: false } } };
-  return closing ? state : { ...goUrl(t.url), ...state };
+  return closing ? state : { ...goUrl(t.url, event.lang), ...state };
 }
 
 /**

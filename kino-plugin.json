@@ -1,7 +1,7 @@
 {
   "id": "doramasyt-plus",
   "name": "DoramasYT Plus",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "apiVersion": 31,
   "entry": "plugin.js",
   "icon": "icon.png",
@@ -198,7 +198,7 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "57c8349410c32562ae8971def9ab388965159c14f6d5a67ee1ec7bf3fd9d822b2520b7297e90205d63b40467f447f81df802f870870eefd6453bec569340530c"
+    "value": "6c4c69feb2cb011e56835e16394096d8c1851e1a7ac3e89929be6b8ed01d5500b7dda02c6da8a53d34b86294224b8fc8294a2a3b08921f235ff7274d2d864e08"
   },
   "bundles": [
     "xuper-plugin/kino-plugin-kino-resolver"
