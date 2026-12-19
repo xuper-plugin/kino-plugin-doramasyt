@@ -1,4 +1,4 @@
-// std 1.12.0 — the standard screen of the xuper-plugin site plugins (golden copy: C:\dev\xuper-plugin\_standard\src\std).
+// std 1.12.1 — the standard screen of the xuper-plugin site plugins (golden copy: C:\dev\xuper-plugin\_standard\src\std).
 // Copy this folder as it is into a plugin's src/std/; a change goes to the golden copy first, then to every plugin.
 //
 // It paints at once from what is kept, then fills each tab as the source answers:
@@ -10,7 +10,8 @@
 //   screen's events, so a prefetch made a tap wait seconds).
 // The bar's search hands the words to Kino's own search (this plugin as the source); a card or a slide opens Kino's own title
 // page. Ajustes is a page with Kino's own form of the plugin's settings and the donation.
-// std 1.12.0: the home carries the Telegram floating button and, once per device, the Telegram welcome (telegram.js).
+// std 1.12.0: the home carries the Telegram floating button and, once per device, the Telegram welcome (telegram.js; 1.12.1:
+// the welcome is drawn in place of the home, no pop-up).
 import { tabOf, recentOf, playedKey, slideText, MAX_SLIDES } from "./model.js";
 import { browseView, settingsView, gateView, resultsView, searchClosedOps, RESOLVER_REPO } from "./view.js";
 import { makeMetaCache } from "./metaCache.js";
@@ -366,7 +367,7 @@ export function makeStandardScreen({ kino, name, nameEn, nameStyle = null, logo 
   async function screenEvent(ev) {
     const e = ev || {};
     const name = e.name != null ? e.name : e.event;
-    if (name === "tgJoin") return tgHandle(e); // the Telegram welcome's picture or Join (std 1.12.0)
+    if (name === "tgJoin") return tgHandle(e, kino); // the Telegram welcome's picture, Join or Close (std 1.12.1)
     // The page's (or the extras') own events first (never one of std's names), then std's.
     const ownEvents = page && page.events ? page.events : extras && extras.events ? extras.events : null;
     const own = ownEvents && typeof name === "string" && Object.hasOwn(ownEvents, name) && !Object.hasOwn(events, name) ? ownEvents[name] : null;
