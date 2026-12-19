@@ -664,9 +664,9 @@ function tgWelcomeView(ctx) {
     type: tv ? "ElevatedButton" : "Button",
     ...tv ? {} : { variant: "secondary" },
     key: "tgClose",
-    icon: "close",
-    labelText: "Cerrar",
-    labelTextEn: "Close",
+    icon: "arrow_forward",
+    labelText: "Continuar",
+    labelTextEn: "Continue",
     onPressed: CLOSE,
     ...tv ? { autofocus: true } : {}
   };

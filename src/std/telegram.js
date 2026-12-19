@@ -132,8 +132,9 @@ export function tgWelcomeView(ctx) {
     alt: "Únete a Kino en Telegram", altEn: "Join Kino on Telegram" };
   const picture = tv ? { ...image, maxWidth: 560 } : { type: "Card", key: "tgWelcomeCard", flush: true, maxWidth: 400, onTap: JOIN, children: [image] };
   // Joining is optional: Close is a full button as visible as Join (owner, 2026-12-19), plus the usual X in the top right corner.
-  const close = { type: tv ? "ElevatedButton" : "Button", ...(tv ? {} : { variant: "secondary" }), key: "tgClose", icon: "close",
-    labelText: "Cerrar", labelTextEn: "Close", onPressed: CLOSE, ...(tv ? { autofocus: true } : {}) };
+  // "Continuar", not "Cerrar": it goes on into the plugin, so nobody reads it as closing the plugin (owner, 2026-12-19).
+  const close = { type: tv ? "ElevatedButton" : "Button", ...(tv ? {} : { variant: "secondary" }), key: "tgClose", icon: "arrow_forward",
+    labelText: "Continuar", labelTextEn: "Continue", onPressed: CLOSE, ...(tv ? { autofocus: true } : {}) };
   const corner = { type: "IconButton", key: "tgCloseX", icon: "close", labelText: "Cerrar", labelTextEn: "Close", onPressed: CLOSE,
     positioned: { top: 8, right: 8 } };
   const framed = { type: "Stack", key: "tgWelcomeFrame", children: [picture, corner] };

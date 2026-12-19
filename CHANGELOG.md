@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2
+
+- Telegram welcome: the button says "Continuar" (it goes on into the plugin) instead of "Cerrar"; the corner X stays.
+
 ## 0.8.1
 
 - Telegram welcome: Close is now a full button as visible as Join, plus an X in the top right corner (joining is optional).
