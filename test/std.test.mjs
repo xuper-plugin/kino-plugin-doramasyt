@@ -883,12 +883,15 @@ test("telegram: TV shows the 16:9 picture with only Close, focused; the phone th
   const tvImg = nodes(tv).find((n) => n.type === "Image");
   assert.deepEqual([tvImg.url, tvImg.aspect, tvImg.fit], [IMG_TV, "16:9", "contain"]);
   assert.ok(!nodes(tv).some((n) => n.onTap), "nothing to press on a TV but Close");
-  assert.deepEqual(buttonsOf(tv), [["Cerrar", "Close", CLOSE, true]]);
+  // The corner X and the Close button both close (owner: joining is optional); Close takes the focus.
+  assert.deepEqual(buttonsOf(tv), [["Cerrar", "Close", CLOSE, false], ["Cerrar", "Close", CLOSE, true]]);
+  assert.deepEqual(nodes(tv).find((n) => n.key === "tgCloseX").positioned, { top: 8, right: 8 }, "the X sits in the top right corner");
   const phone = await view("phone");
   const phImg = nodes(phone).find((n) => n.type === "Image");
   assert.deepEqual([phImg.url, phImg.aspect, phImg.fit], [IMG_PHONE, "3:4", "contain"]);
   assert.deepEqual(nodes(phone).find((n) => n.key === "tgWelcomeCard").onTap, JOIN, "a tap on the picture joins");
-  assert.deepEqual(buttonsOf(phone), [["Unirme", "Join", JOIN, false], ["Cerrar", "Close", CLOSE, false]]);
+  assert.deepEqual(buttonsOf(phone), [["Cerrar", "Close", CLOSE, false], ["Unirme", "Join", JOIN, false], ["Cerrar", "Close", CLOSE, false]]);
+  assert.equal(nodes(phone).find((n) => n.key === "tgClose").variant, "secondary", "Close is a full button, not a text link");
 });
 
 test("telegram: tgJoin join opens the link and marks a showing welcome seen; the FAB's link leaves the mark alone", async () => {

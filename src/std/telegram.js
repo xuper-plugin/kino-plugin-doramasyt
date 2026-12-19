@@ -131,12 +131,16 @@ export function tgWelcomeView(ctx) {
   const image = { type: "Image", key: "tgWelcomeImage", url: t ? t.img : tv ? IMG_TV : IMG_PHONE, aspect: tv ? "16:9" : "3:4", fit: "contain",
     alt: "Únete a Kino en Telegram", altEn: "Join Kino on Telegram" };
   const picture = tv ? { ...image, maxWidth: 560 } : { type: "Card", key: "tgWelcomeCard", flush: true, maxWidth: 400, onTap: JOIN, children: [image] };
-  const close = { type: tv ? "ElevatedButton" : "TextButton", key: "tgClose", labelText: "Cerrar", labelTextEn: "Close", onPressed: CLOSE,
-    ...(tv ? { autofocus: true } : {}) };
+  // Joining is optional: Close is a full button as visible as Join (owner, 2026-12-19), plus the usual X in the top right corner.
+  const close = { type: tv ? "ElevatedButton" : "Button", ...(tv ? {} : { variant: "secondary" }), key: "tgClose", icon: "close",
+    labelText: "Cerrar", labelTextEn: "Close", onPressed: CLOSE, ...(tv ? { autofocus: true } : {}) };
+  const corner = { type: "IconButton", key: "tgCloseX", icon: "close", labelText: "Cerrar", labelTextEn: "Close", onPressed: CLOSE,
+    positioned: { top: 8, right: 8 } };
+  const framed = { type: "Stack", key: "tgWelcomeFrame", children: [picture, corner] };
   const buttons = tv ? [close] : [{ type: "ElevatedButton", key: "tgJoinButton", icon: "send", labelText: "Unirme", labelTextEn: "Join", onPressed: JOIN }, close];
   return { type: "SingleChildScrollView", key: "tgWelcome", flex: 1, children: [{ type: "Column", key: "tgWelcomeColumn",
     padding: { compact: 16, expanded: 24 }, gap: 16, crossAxisAlignment: "center", children: [
-      picture, { type: "Row", key: "tgWelcomeButtons", gap: 12, mainAxisAlignment: "center", children: buttons }] }] };
+      framed, { type: "Row", key: "tgWelcomeButtons", gap: 12, mainAxisAlignment: "center", children: buttons }] }] };
 }
 
 /** The floating "Telegram" button of the home: Kino's own link sheet (a QR on a TV), no plugin call. */

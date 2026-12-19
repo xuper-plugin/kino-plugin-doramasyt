@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- Telegram welcome: Close is now a full button as visible as Join, plus an X in the top right corner (joining is optional).
+
 ## 0.8.0
 
 - New id `doramasyt-plus` and name "DoramasYT Plus": the id `doramasyt` belongs to another author's plugin in Kino's store, so the two collided (only one could be installed and the store listed only theirs).

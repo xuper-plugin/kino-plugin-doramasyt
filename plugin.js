@@ -661,13 +661,25 @@ function tgWelcomeView(ctx) {
   };
   const picture = tv ? { ...image, maxWidth: 560 } : { type: "Card", key: "tgWelcomeCard", flush: true, maxWidth: 400, onTap: JOIN, children: [image] };
   const close = {
-    type: tv ? "ElevatedButton" : "TextButton",
+    type: tv ? "ElevatedButton" : "Button",
+    ...tv ? {} : { variant: "secondary" },
     key: "tgClose",
+    icon: "close",
     labelText: "Cerrar",
     labelTextEn: "Close",
     onPressed: CLOSE,
     ...tv ? { autofocus: true } : {}
   };
+  const corner = {
+    type: "IconButton",
+    key: "tgCloseX",
+    icon: "close",
+    labelText: "Cerrar",
+    labelTextEn: "Close",
+    onPressed: CLOSE,
+    positioned: { top: 8, right: 8 }
+  };
+  const framed = { type: "Stack", key: "tgWelcomeFrame", children: [picture, corner] };
   const buttons = tv ? [close] : [{ type: "ElevatedButton", key: "tgJoinButton", icon: "send", labelText: "Unirme", labelTextEn: "Join", onPressed: JOIN }, close];
   return { type: "SingleChildScrollView", key: "tgWelcome", flex: 1, children: [{
     type: "Column",
@@ -676,7 +688,7 @@ function tgWelcomeView(ctx) {
     gap: 16,
     crossAxisAlignment: "center",
     children: [
-      picture,
+      framed,
       { type: "Row", key: "tgWelcomeButtons", gap: 12, mainAxisAlignment: "center", children: buttons }
     ]
   }] };
