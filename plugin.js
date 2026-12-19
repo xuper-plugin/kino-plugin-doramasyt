@@ -547,7 +547,7 @@ var IMG_TV = "https://raw.githubusercontent.com/xuper-plugin/kino-assets/main/te
 var IMG_PHONE = "https://raw.githubusercontent.com/xuper-plugin/kino-assets/main/telegram/welcome-phone.jpg";
 var KEY2 = "tgSeen";
 var CFG_KEY = "tgConfig";
-var CFG_TTL_MS = 15 * 60 * 1e3;
+var CFG_TTL_MS = 5 * 60 * 1e3;
 var CFG_TIMEOUT_MS = 8e3;
 var CFG_RETRY_MS = 60 * 1e3;
 var host = (k) => k || globalThis.kino;

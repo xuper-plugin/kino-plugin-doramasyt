@@ -19,7 +19,7 @@ export const IMG_PHONE = "https://raw.githubusercontent.com/xuper-plugin/kino-as
 export const KEY = "tgSeen"; // 1.2.0: not "tgWelcome", which 1.1.0 marked at open even when Kino dropped the pop-up
 /** kino.storage key of the last config read: JSON `{ at, cfg }` (cfg null: read but switched off or not valid). */
 export const CFG_KEY = "tgConfig";
-export const CFG_TTL_MS = 15 * 60 * 1000;
+export const CFG_TTL_MS = 5 * 60 * 1000; // a change to the switch reaches people within ~10 min (GitHub raw ~5 + this)
 export const CFG_TIMEOUT_MS = 8000; // mobile data on a first connection can take a few seconds
 export const CFG_RETRY_MS = 60 * 1000; // after a failed read, try again a minute later (not 15: one bad moment must not hide it for long)
 

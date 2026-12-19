@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.4
+
+- Telegram switch kept 5 minutes instead of 15, so a change (like showing the welcome again) arrives within about 10 minutes.
+
 ## 0.8.3
 
 - Telegram switch: waits up to 8 s for the switch file (mobile data) and, after a failed read, asks again a minute later instead of 15; meanwhile the last good copy is used.
