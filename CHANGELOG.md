@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.7
+
+- On the TV, the Telegram welcome sits in the middle of the screen and the floating Telegram button no longer shows
+
 ## 0.8.6
 
 - Telegram link sheet text: «Vas a salir al grupo de Telegram oficial de Kino».
