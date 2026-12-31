@@ -5,6 +5,7 @@
   "apiVersion": 31,
   "entry": "plugin.js",
   "icon": "icon.png",
+  "screenshots": ["previews/1.jpg", "previews/2.jpg", "previews/3.jpg"],
   "description": "Doramas asiáticos en español (latino, castellano o subtitulados) de doramasyt.com: sección propia, géneros, en emisión, películas y búsqueda.",
   "author": "xuper-plugin",
   "homepage": "https://github.com/xuper-plugin/kino-plugin-doramasyt",
