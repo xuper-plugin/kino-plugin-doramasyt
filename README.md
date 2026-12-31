@@ -8,15 +8,18 @@ Plugin de [Kino](https://github.com/kinotvapp/kino-light) para ver **doramas asi
 
 ## Instalar
 
-En Kino: **Ajustes ▸ Plugins ▸ Agregar**, y pega:
+En Kino: **Plugins ▸ Agregar plugins ▸ +** (en la TV, **Ajustes ▸ Plugins ▸ +**), y pega:
 
 ```
 xuper-plugin/kino-plugin-doramasyt
 ```
 
+Necesita el plugin **Kino Resolver** (`xuper-plugin/kino-plugin-kino-resolver`), que abre los servidores de video: mientras falte,
+la pantalla muestra el botón para instalarlo y no reproduce nada.
+
 ## Qué trae
 
-- **Una sección propia** («Doramas», en Inicio en el teléfono y en la barra lateral en la TV) con cuatro pestañas: *Novedades*, *Doramas*,
+- **Una pantalla propia** (se abre desde el botón **Plugins**) con cuatro pestañas: *Novedades*, *Doramas*,
   *Películas* y *Géneros*, y un destacado con el fondo y la sinopsis de TMDB.
 - **Inicio** con las filas *En emisión*, *Doramas* y *Películas* (cada una con «Ver más» y páginas), y *Capítulos nuevos* cuando
   hay al menos tres series con uno.
@@ -24,10 +27,10 @@ xuper-plugin/kino-plugin-doramasyt
   Fantasía, Histórico y Escolar), cada uno con su lista por páginas.
 - **Búsqueda** por título y **ficha** con sinopsis, géneros, póster y la lista de capítulos; las películas tienen ficha propia con año,
   duración, nota y fondo.
-- **Reproducción** con cuatro servidores: Mp4Upload, LuluVdo, StreamTape y MixDrop. Kino abre el mejor y deja los demás en el menú
-  **Servidor**. El sitio ofrece otros (Mega, Filemoon, VOE, DoodStream…) que no se abren desde aquí: necesitan el navegador oculto o
-  piden verificación humana. También se puede **descargar**.
-- **Ajustes ▸ DoramasYT**: mostrar todo, solo doblados (latino o castellano) o solo subtitulados; apagar las carátulas de TMDB; vaciar la caché.
+- **Reproducción** con los servidores de cada capítulo (Mp4Upload, LuluVdo, StreamTape, MixDrop, VOE, Filemoon, DoodStream…). Los abre
+  Kino Resolver y, si no puede con uno, Kino lo intenta en un navegador oculto; los demás quedan en el menú **Servidor**. Mega no se usa.
+  También se puede **descargar**.
+- **Ajustes ▸ DoramasYT Plus**: mostrar todo, solo doblados (latino o castellano) o solo subtitulados; apagar las carátulas de TMDB; vaciar la caché.
 - Si el título tiene «Latino» o «Castellano» en su nombre en el sitio, la copia se marca así; si no, «Subtitulado».
 
 ## Carátulas
